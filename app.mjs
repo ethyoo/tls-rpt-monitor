@@ -5,10 +5,9 @@ import {reportIssue} from "./alerts.mjs";
 import {promisify} from 'node:util'
 import {unzip} from "node:zlib"
 import getRawBody from 'raw-body'
-import config from "./config.mjs"
 import {validateReport} from "./validate.mjs"
 
-const {ignoredSenders} = config.config
+const IGNORED_SENDERS = JSON.parse(process.env.IGNORED_SENDERS)
 
 const app = express()
 
@@ -56,7 +55,7 @@ app.post(['/v1/tls-rpt', '/v1/tlsrpt'], (req, res, next) => {
     policies, "date-range": dateRange
   } = req.body
 
-  if (ignoredSenders.includes(orgName.toLowerCase())) {
+  if (IGNORED_SENDERS.includes(orgName.toLowerCase())) {
     return res.status(204).send();
   }
 
